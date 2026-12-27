@@ -13,13 +13,14 @@ import { HERO_VH, LAST_SECTION_BOTTOM_VH, SECTION_VH } from '@/data/scrollTimeli
 export type SiteNavItem = {
   /** Accessible name, also shown uppercase through the per-letter flip. */
   label: string
-  /** In-page target, e.g. "#home". */
+  /** Link target: an in-page anchor like "#home", or a file URL. */
   href: string
+  /** True for links that leave the page (opens in a new tab). */
+  external?: boolean
 }
 
-// The five homepage destinations. RESUME still points at the Manipal University
-// Jaipur section (data-point="point-1") until a real resume link or file is
-// added. PROJECTS targets the #selected-work anchor on the Projects heading.
+// The five homepage destinations. RESUME opens the PDF file in public/.
+// PROJECTS targets the #selected-work anchor on the Projects heading.
 // CONTACT lands on the closing area at the end of the page (#contact).
 // Window event fired right before a nav-initiated smooth scroll starts. The
 // idle stop-snap in App.tsx listens for it so it cannot mistake a paused
@@ -30,7 +31,7 @@ export const SITE_NAV_ITEMS: readonly SiteNavItem[] = [
   { label: 'Home', href: '#home' },
   { label: 'Tech Stack', href: '#tech-stack' },
   { label: 'Projects', href: '#selected-work' },
-  { label: 'Resume', href: '#about' },
+  { label: 'Resume', href: `${import.meta.env.BASE_URL}resume.pdf`, external: true },
   { label: 'Contact', href: '#contact' },
 ]
 
@@ -364,6 +365,9 @@ export default function SiteNav({ items = SITE_NAV_ITEMS }: SiteNavProps) {
                 href={item.href}
                 aria-label={item.label}
                 aria-current={active === item.href ? 'location' : undefined}
+                {...(item.external
+                  ? { target: '_blank', rel: 'noopener noreferrer' }
+                  : {})}
                 onClick={(event) => handleClick(event, item.href)}
               >
                 <StaggerFlipText text={item.label.toUpperCase()} />
@@ -393,6 +397,9 @@ export default function SiteNav({ items = SITE_NAV_ITEMS }: SiteNavProps) {
                 href={item.href}
                 style={{ '--i': i } as CSSProperties}
                 aria-current={active === item.href ? 'location' : undefined}
+                {...(item.external
+                  ? { target: '_blank', rel: 'noopener noreferrer' }
+                  : {})}
                 onClick={(event) => {
                   handleClick(event, item.href)
                   setMenuOpen(false)

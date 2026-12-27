@@ -199,7 +199,8 @@ export default function ToolStackCloud() {
             {[0, 1].map((copy) =>
               CLOUD.slice(col * ROWS, col * ROWS + ROWS).map((tool, row) => (
                 <span key={`${copy}-${row}`} data-name={tool.name}>
-                  <i style={{ '--logo': `url(${tool.icon})` } as CSSProperties} />
+                  {/* Quote the URL: small SVGs are inlined as data URLs that contain spaces and quotes. */}
+                  <i style={{ '--logo': `url("${tool.icon}")` } as CSSProperties} />
                   <span className="icon-label">{tool.name}</span>
                 </span>
               )),

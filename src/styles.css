@@ -1196,6 +1196,8 @@ canvas {
 .projects {
   padding: 13vh 0 14vh;
   color: var(--ink);
+  /* .content disables pointer events; re-enable them so the project links work. */
+  pointer-events: auto;
 }
 
 .projects-inner {
@@ -1314,7 +1316,7 @@ canvas {
 .tour-app {
   display: block;
   overflow: hidden;
-  cursor: zoom-in;
+  cursor: pointer;
   border-radius: 10px;
   box-shadow: 0 0 0 1px rgba(244, 241, 234, 0.16), 0 24px 48px -20px rgba(0, 0, 0, 0.55);
   will-change: transform;
