@@ -1,0 +1,1983 @@
+/* Handwritten hero note font. Swap the url here to try another local font. */
+@font-face {
+  font-family: 'HeroHand';
+  src: url('/fonts/RusticRoadway.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Display serif used by section headings and the contact eyebrow. */
+@font-face {
+  font-family: 'Brandes';
+  src: url('/fonts/Brandes-Regular.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'PixelifySans';
+  src: url('/fonts/PixelifySans.ttf') format('truetype');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Pixelpurl';
+  src: url('/fonts/pixelpurl.medium.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+:root {
+  --ink: #f4f1ea;
+  --cream: #f3ebdd;
+  --burgundy: #542333;
+  --muted: rgba(244, 241, 234, 0.6);
+  --line: rgba(244, 241, 234, 0.14);
+  /* Height the hero handwriting moves down on narrow / portrait screens so
+     the navbar has a clear band at the top. */
+  --hero-nav-clear: 36px;
+  font-family: 'Helvetica Neue', system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  overscroll-behavior: none;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  min-height: 100%;
+  background: #0a0e16;
+  color: var(--ink);
+}
+
+body {
+  overflow-x: hidden;
+  overscroll-behavior: none;
+}
+
+canvas {
+  display: block;
+}
+
+/* ---------- Hero layers ---------- */
+/* z1: background video. Stays fixed behind the model for the whole scroll. */
+.hero-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  
+  background: var(--cream);
+  pointer-events: none;
+}
+
+
+/* z2: interactive typography. Hero only; fades out on scroll. */
+.hero-type {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.hero-type-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.hero-type-fallback {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.hero-type-fallback.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.hero-type-fallback > div {
+  width: 100%;
+  text-align: center;
+}
+
+.hero-type-fallback span {
+  display: block;
+  font-family: 'LayGrotesk', sans-serif;
+  font-weight: 900;
+  text-transform: uppercase;
+  color: #542333;
+  line-height: 0.84;
+  letter-spacing: -0.042em;
+  font-size: clamp(54px, 16.5vw, 236px);
+}
+
+/* Fixed 3D stage behind the scrollable content, in front of the hero typography. */
+.scene-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.scene-bg canvas {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+/* Handwritten hero notes: fine pen annotations around the character, in front
+   of the character layer but behind the scrollable content. Fade with the hero. */
+.hero-notes {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.hero-notes-inner {
+  position: absolute;
+  inset: 0;
+}
+
+.hero-note {
+  position: absolute;
+  margin: 0;
+  font-family: 'HeroHand', cursive;
+  font-weight: 400;
+  color: #140e11;
+  -webkit-font-smoothing: antialiased;
+}
+
+.hero-note-line {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+/* Each line is revealed left to right with a clip sweep, like a pen writing. */
+.hero-note-ink {
+  display: inline-block;
+  clip-path: inset(-0.3em 100% -0.3em 0);
+  animation: heroWrite var(--write-dur, 1s) linear var(--write-delay, 0s) forwards;
+  animation-play-state: paused;
+}
+
+.hero-notes-inner.is-writing .hero-note-ink {
+  animation-play-state: running;
+}
+
+@keyframes heroWrite {
+  to {
+    clip-path: inset(-0.3em 0 -0.3em 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-note-ink {
+    clip-path: none;
+    animation: none;
+  }
+}
+
+.hero-note-intro {
+  top: clamp(11px, 2.8vh, 30px);
+  left: clamp(16px, 4.6vw, 68px);
+  font-size: clamp(50px, 3.1vw, 48px);
+  line-height: 1;
+  transform: rotate(-2deg);
+  transform-origin: left top;
+  -webkit-text-stroke: 0.22px currentColor;
+}
+
+.hero-note-desc {
+  right: clamp(45px, 0.3vw, 50px);
+  bottom: clamp(52px, 16.5vh, 152px);
+  font-size: clamp(23px, 1.7vw, 21px);
+  line-height: 1.28;
+  text-align: left;
+  -webkit-text-stroke: 0.22px currentColor;
+}
+
+/* Shorter landscape screens: the character is wider relative to the screen,
+   so the note shrinks and tucks closer to the right edge to stay clear of it. */
+@media (max-width: 1100px) and (min-aspect-ratio: 1/1) {
+  .hero-note-desc {
+    right: 1.2vw;
+    bottom: clamp(42px, 11vh, 110px);
+    font-size: clamp(14px, 1.55vw, 22px);
+  }
+}
+
+/* Narrow or portrait screens: the character fills the lower right, so the
+   description moves to the clear cream area under the introduction. Both
+   notes drop by --hero-nav-clear to leave the navbar its own band at the top. */
+@media (max-width: 640px), (max-aspect-ratio: 1/1) {
+  .hero-note-intro {
+    top: calc(1.8vh + var(--hero-nav-clear));
+    left: 6vw;
+    font-size: 30px;
+  }
+
+  .hero-note-desc {
+    top: calc(7.6vh + var(--hero-nav-clear));
+    right: auto;
+    bottom: auto;
+    left: 6vw;
+    font-size: clamp(13px, 3.6vw, 17px);
+    line-height: 1.12;
+  }
+}
+
+.content {
+  position: relative;
+  z-index: 10;
+  pointer-events: none;
+}
+
+/* ---------- Hero ---------- */
+/* Height is set from HERO_VH in scrollTimeline.ts (App.tsx). The only UI in the
+   hero is the minimal scroll cue at the bottom of the first screen. */
+.hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+/* Minimal scroll cue: SCROLL label with a thin fading line under it. Cream, like the
+   rest of the page chrome. Fades out once scrolling starts. */
+.scroll-cue {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  font-size: 10px;
+  letter-spacing: 0.32em;
+  color: var(--muted);
+  transition: opacity 0.4s ease;
+}
+
+.scroll-cue.is-hidden {
+  opacity: 0;
+}
+
+.scroll-cue-line {
+  width: 1px;
+  height: 44px;
+  background: linear-gradient(rgba(244, 241, 234, 0.4), rgba(244, 241, 234, 0.04));
+}
+
+/* ---------- Site navigation (editorial top-right masthead) ---------- */
+/* At the top of the page: five quiet words fixed to the top-right over the
+   hero (black at rest, burgundy on hover/focus, per-letter rollers). No
+   container, no bar. Once the hero is left behind, the same five words travel
+   to the top-right corner and dissolve into burgundy ink strokes that resolve
+   into a three-line toggle in the same place; the toggle turns into an X and
+   opens a burgundy side panel. State classes come from SiteNav.tsx:
+   .is-compact (words in flight / parked at the icon), .is-minimized (words
+   parked, toggle active), .is-expanding (words returning), .is-open (panel
+   open). */
+.site-nav {
+  --nav-ink: #0d0c0b;
+  --nav-ink-active: #542333;
+  --nav-size: clamp(12px, 0.9vw, 13px);
+  --nav-gap: clamp(30px, 4.6vw, 64px);
+  --nav-top: clamp(18px, 3.2vh, 36px);
+  --nav-right: clamp(22px, 3.8vw, 60px);
+  --nav-stagger: 26ms;
+  --nav-flip: 420ms;
+  --nav-ease: cubic-bezier(0.4, 0, 0.2, 1);
+  /* Must match MORPH_MS in SiteNav.tsx (morph + the longest word delay). */
+  --nav-morph: 680ms;
+  /* Ink colour during the collapse: burgundy, never black. */
+  --nav-ink-collapse: #542333;
+  --nav-panel-bg: #542333;
+  --nav-panel-ink: #f3ebdd;
+  /* Toggle (three lines) geometry. The words fly into these exact slots. */
+  --nav-toggle-w: 28px;
+  --nav-toggle-h: 18px;
+  --nav-line-h: 1.6px;
+
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  box-sizing: border-box;
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-start;
+  padding: var(--nav-top) var(--nav-right) 0;
+  background: none;
+  border: 0;
+  font-family: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+  font-size: var(--nav-size);
+  line-height: 1.25;
+  pointer-events: none;
+  transition:
+    opacity 260ms ease,
+    visibility 0s linear 0s;
+}
+
+.site-nav-list {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--nav-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: auto;
+  /* Soft cream halo so the black words stay readable when the fixed nav
+     passes over the dark hair / stickers in the close-up camera shots.
+     Invisible against the cream hero and section backgrounds. */
+  filter: drop-shadow(0 0 1.5px rgba(244, 241, 234, 0.92)) drop-shadow(0 0 7px rgba(244, 241, 234, 0.72));
+}
+
+.site-nav-item {
+  position: relative;
+  display: flex;
+}
+
+/* Ink layer around each word. It travels to the toggle slot unscaled, while
+   the link inside scales down. Its clip polygon starts as a generous box (so
+   the untouched hero word is exactly as before) and eases into a tapered,
+   slightly wavy ribbon through the middle of the word. Because the clip is on
+   the unscaled wrapper, the readable glyphs are sliced by the ribbon shape as
+   they travel: the letterforms themselves thin out into flowing ink strokes.
+   The ribbon is drawn in ink at full opacity; there is no rectangle and no
+   opacity fade. SiteNav.tsx writes --ntx/--nty (travel) and --nsx/--nsy
+   (compression onto one toggle line) from the measured layout. */
+.site-nav-item-ink {
+  display: flex;
+  transform-origin: 50% 50%;
+  clip-path: polygon(
+    -20% -60%, -2.5% -60%, 15% -60%, 32.5% -60%, 50% -60%, 67.5% -60%,
+    85% -60%, 102.5% -60%, 120% -60%,
+    120% 160%, 102.5% 160%, 85% 160%, 67.5% 160%, 50% 160%, 32.5% 160%,
+    15% 160%, -2.5% 160%, -20% 160%
+  );
+  transition:
+    transform var(--nav-morph) cubic-bezier(0.65, 0, 0.35, 1) var(--ink-delay-back, 0ms),
+    clip-path 580ms cubic-bezier(0.3, 0, 0.25, 1) var(--ink-delay-back, 0ms);
+}
+
+.site-nav.is-compact .site-nav-item-ink {
+  transform: translate(var(--ntx, 0px), var(--nty, 0px));
+  /* Hand-drawn ribbon: tapered tips, gentle wave, fuller belly mid-word. */
+  clip-path: polygon(
+    0% 50.1%, 12.5% 49.2%, 25% 46.8%, 37.5% 44%, 50% 41.9%, 62.5% 43%,
+    75% 46.2%, 87.5% 49.1%, 100% 50.3%,
+    100% 51.1%, 87.5% 53.5%, 75% 55.4%, 62.5% 56.2%, 50% 56.7%,
+    37.5% 56.4%, 25% 55.2%, 12.5% 53.2%, 0% 50.7%
+  );
+  transition-delay: var(--ink-delay-out, 0ms), var(--ink-delay-out, 0ms);
+  will-change: transform, clip-path;
+}
+
+.site-nav.is-compact .site-nav-list,
+.site-nav.is-expanding .site-nav-list {
+  pointer-events: none;
+}
+
+.site-nav.is-minimized .site-nav-list {
+  visibility: hidden;
+}
+
+.site-nav-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  /* Mostly a generous hit area; the visible word sits inside it. */
+  padding: 6px 0 8px;
+  color: var(--nav-ink);
+  text-decoration: none;
+  text-transform: uppercase;
+  outline: none;
+  cursor: pointer;
+  transform-origin: 50% 50%;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-font-smoothing: antialiased;
+  transition:
+    color 260ms var(--nav-ease),
+    transform var(--nav-morph) cubic-bezier(0.65, 0, 0.35, 1) var(--ink-delay-back, 0ms);
+}
+
+/* Collapsing: the word turns burgundy ink and compresses onto its toggle
+   line. The ink ribbon clip on the wrapper does the dissolving; the word
+   itself is never faded or hidden mid-flight. */
+.site-nav.is-compact .site-nav-link {
+  color: var(--nav-ink-collapse);
+  transform: scale(var(--nsx, 1), var(--nsy, 1));
+  transition:
+    color 260ms var(--nav-ease),
+    transform var(--nav-morph) cubic-bezier(0.65, 0, 0.35, 1) var(--ink-delay-out, 0ms);
+}
+
+.site-nav-link:hover,
+.site-nav-link:focus-visible {
+  color: var(--nav-ink-active);
+}
+
+.site-nav-link:focus-visible {
+  outline: 1px solid rgba(84, 35, 51, 0.55);
+  outline-offset: 7px;
+  border-radius: 1px;
+}
+
+/* Per-letter staggered roll (StaggerFlipText). Each slot clips its two glyph
+   layers; the resting glyph rolls up and out while its clone rises from below
+   on the same ease, one letter after another via --i. Both layers move apart,
+   so they never overlap, and the word keeps its exact width throughout. */
+.flip-text {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 0.17em;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.flip-text-letter {
+  position: relative;
+  display: block;
+  height: 1.25em;
+  overflow: hidden;
+}
+
+.flip-text-space {
+  display: block;
+  width: 0.34em;
+  height: 1.25em;
+}
+
+.flip-text-glyph {
+  display: block;
+  line-height: 1.25;
+  transform-origin: 50% 50%;
+  backface-visibility: hidden;
+  transform: perspective(480px) translateY(0%) rotateX(0deg);
+  opacity: 1;
+  transition:
+    transform var(--nav-flip) var(--nav-ease) calc(var(--i, 0) * var(--nav-stagger)),
+    opacity var(--nav-flip) var(--nav-ease) calc(var(--i, 0) * var(--nav-stagger));
+  will-change: transform, opacity;
+}
+
+.flip-text-glyph-next {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform: perspective(480px) translateY(118%) rotateX(-52deg);
+  opacity: 0;
+}
+
+.site-nav-link:hover .flip-text-glyph,
+.site-nav-link:focus-visible .flip-text-glyph,
+.site-nav-panel-link:hover .flip-text-glyph,
+.site-nav-panel-link:focus-visible .flip-text-glyph {
+  transform: perspective(480px) translateY(-118%) rotateX(52deg);
+  opacity: 0;
+}
+
+.site-nav-link:hover .flip-text-glyph-next,
+.site-nav-link:focus-visible .flip-text-glyph-next,
+.site-nav-panel-link:hover .flip-text-glyph-next,
+.site-nav-panel-link:focus-visible .flip-text-glyph-next {
+  transform: perspective(480px) translateY(0%) rotateX(0deg);
+  opacity: 1;
+}
+
+/* Over the burgundy Projects surface the nav switches to cream ink.
+   SelectedWork.tsx adds .is-projects on <html> once the curtain has fully
+   covered the screen (or, with reduced motion, once the burgundy Projects
+   section reaches the top). */
+.is-projects .site-nav {
+  --nav-ink: #f4f1ea;
+  --nav-ink-active: #ffffff;
+  /* Burgundy ink is invisible on the burgundy curtain, so the collapse ink
+     and the icon follow the cream masthead ink there. */
+  --nav-ink-collapse: #f4f1ea;
+}
+
+.is-projects .site-nav-list {
+  filter: none;
+}
+
+.is-projects .site-nav-link:focus-visible {
+  outline-color: rgba(244, 241, 234, 0.6);
+}
+
+
+/* Three-line toggle. Sits in the top-right corner, aligned with the natural
+   row of words. Hidden while the words are on screen; becomes the icon once
+   they have compressed into its lines. */
+.site-nav-toggle {
+  position: absolute;
+  top: calc(var(--nav-top) + 6px);
+  right: var(--nav-right);
+  z-index: 44;
+  width: var(--nav-toggle-w);
+  height: var(--nav-toggle-h);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--nav-ink-collapse);
+  opacity: 0;
+  pointer-events: none;
+  cursor: pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    opacity 200ms ease,
+    color 260ms ease;
+}
+
+/* The icon hands over in the exact spot and colour of the ink lines that just
+   landed, so it appears with no fade; when the words return it fades away as
+   they lift off. */
+.site-nav.is-minimized .site-nav-toggle,
+.site-nav.is-open .site-nav-toggle {
+  opacity: 1;
+  pointer-events: auto;
+  transition: color 260ms ease;
+}
+
+/* Over the open panel the X is cream. */
+.site-nav.is-open .site-nav-toggle {
+  color: var(--nav-panel-ink);
+}
+
+.site-nav-toggle:focus-visible {
+  outline: 1px solid rgba(84, 35, 51, 0.55);
+  outline-offset: 7px;
+}
+
+.site-nav.is-open .site-nav-toggle:focus-visible {
+  outline-color: rgba(243, 235, 221, 0.6);
+}
+
+.site-nav-toggle-line {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: var(--nav-line-h);
+  background-color: currentColor;
+  transform-origin: 50% 50%;
+  transition:
+    transform 380ms var(--nav-ease),
+    opacity 220ms ease;
+}
+
+.site-nav-toggle-line:nth-child(1) {
+  top: 0.4px;
+}
+
+.site-nav-toggle-line:nth-child(2) {
+  top: calc(50% - var(--nav-line-h) / 2);
+}
+
+.site-nav-toggle-line:nth-child(3) {
+  bottom: 0.4px;
+}
+
+/* Open: the outer lines meet in the centre and cross into an X; the middle
+   line retracts. Reverses when the panel closes. */
+.site-nav.is-open .site-nav-toggle-line:nth-child(1) {
+  transform: translateY(7.8px) rotate(45deg);
+}
+
+.site-nav.is-open .site-nav-toggle-line:nth-child(2) {
+  opacity: 0;
+  transform: scaleX(0.35);
+}
+
+.site-nav.is-open .site-nav-toggle-line:nth-child(3) {
+  transform: translateY(-7.8px) rotate(-45deg);
+}
+
+/* Transparent click-away layer behind the panel. */
+.site-nav-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 41;
+  background: transparent;
+  pointer-events: none;
+}
+
+.site-nav.is-open .site-nav-scrim {
+  pointer-events: auto;
+}
+
+/* Rectangular burgundy side panel. Square corners, solid fill, no shadow. */
+.site-nav-panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 42;
+  box-sizing: border-box;
+  width: clamp(300px, 34vw, 420px);
+  padding: calc(var(--nav-top) + 88px) clamp(28px, 3.4vw, 48px) 44px;
+  background-color: var(--nav-panel-bg);
+  color: var(--nav-panel-ink);
+  font-family: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+  transform: translateX(100%);
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    transform 520ms cubic-bezier(0.65, 0, 0.35, 1),
+    visibility 0s linear 520ms;
+}
+
+.site-nav.is-open .site-nav-panel {
+  transform: translateX(0);
+  visibility: visible;
+  pointer-events: auto;
+  transition:
+    transform 520ms cubic-bezier(0.65, 0, 0.35, 1),
+    visibility 0s linear 0s;
+}
+
+.site-nav-panel-list {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(18px, 3.4vh, 34px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-nav-panel-item {
+  display: block;
+}
+
+/* Cream links: slide and fade in one after another when the panel opens. */
+.site-nav-panel-link {
+  position: relative;
+  display: inline-block;
+  padding: 3px 0;
+  color: var(--nav-panel-ink);
+  font-size: clamp(15px, 1.45vw, 19px);
+  line-height: 1.3;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  outline: none;
+  opacity: 0;
+  transform: translateX(24px);
+  transition:
+    opacity 200ms ease,
+    transform 240ms ease,
+    color 240ms ease;
+}
+
+.site-nav.is-open .site-nav-panel-link {
+  opacity: 1;
+  transform: translateX(0);
+  transition:
+    opacity 280ms ease calc(150ms + var(--i, 0) * 50ms),
+    transform 360ms cubic-bezier(0.22, 1, 0.36, 1) calc(150ms + var(--i, 0) * 50ms),
+    color 240ms ease;
+}
+
+.site-nav-panel-link:hover,
+.site-nav-panel-link:focus-visible {
+  color: #ffffff;
+}
+
+.site-nav-panel-link:focus-visible {
+  outline: 1px solid rgba(243, 235, 221, 0.6);
+  outline-offset: 8px;
+}
+
+@media (max-width: 767px) {
+  .site-nav {
+    --nav-size: 11.5px;
+    --nav-gap: clamp(18px, 5.5vw, 40px);
+    --nav-top: 14px;
+    --nav-right: 16px;
+    --nav-stagger: 22ms;
+  }
+
+  .site-nav-panel {
+    width: min(82vw, 340px);
+    padding-top: calc(var(--nav-top) + 78px);
+  }
+
+  .site-nav-panel-link {
+    font-size: 15px;
+  }
+}
+
+@media (max-width: 374px) {
+  .site-nav {
+    --nav-size: 10.5px;
+    --nav-gap: 14px;
+    --nav-right: 12px;
+  }
+
+  .flip-text {
+    gap: 0.15em;
+  }
+}
+
+/* Short landscape phones: the giant hero name starts close to the top edge,
+   so tighten the nav into a slim row above it. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .site-nav {
+    --nav-size: 10.5px;
+    --nav-gap: clamp(16px, 2.8vw, 28px);
+    --nav-top: 8px;
+    --nav-right: 16px;
+    --nav-stagger: 18ms;
+    --nav-flip: 380ms;
+  }
+
+  .site-nav-link {
+    padding: 4px 0 6px;
+  }
+
+  .site-nav-panel {
+    padding-top: calc(var(--nav-top) + 64px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-nav,
+  .site-nav-link,
+  .site-nav-item-ink,
+  .site-nav-toggle,
+  .site-nav-toggle-line,
+  .site-nav-panel,
+  .site-nav-panel-link,
+  .flip-text-glyph {
+    transition: none !important;
+  }
+
+  .flip-text-glyph-next {
+    display: none;
+  }
+
+  .site-nav-link:hover .flip-text-glyph,
+  .site-nav-link:focus-visible .flip-text-glyph,
+  .site-nav-panel-link:hover .flip-text-glyph,
+  .site-nav-panel-link:focus-visible .flip-text-glyph {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+/* Anchor landings: every camera rest frames its section with the section top
+   30vh below the viewport top (STOP_LINE_VH in scrollTimeline.ts). In-page
+   jumps use the same offset, so ABOUT lands on the composed stop-1 shot. */
+.placeholder {
+  scroll-margin-top: 30vh;
+}
+
+.hero,
+.page-end {
+  scroll-margin-top: 0;
+}
+
+/* Tech Stack heading lands ~125px from the viewport top. */
+#tech-stack {
+  scroll-margin-top: 125px;
+}
+
+/* Projects heading lands ~30px from the viewport top (best-effort fallback for
+   direct hash navigation; navbar clicks use the explicit offset in SiteNav). */
+#selected-work {
+  scroll-margin-top: 30px;
+}
+
+/* Invisible closing anchors: CONTACT, plus PROJECTS until its section lands. */
+.page-end {
+  height: 0;
+}
+
+/* ---------- Placeholder sections ---------- */
+/* Height per section is set from SECTION_VH in scrollTimeline.ts (App.tsx). */
+.placeholder {
+  display: flex;
+  padding: 0 6vw;
+  align-items: flex-start;
+}
+
+.placeholder.right {
+  justify-content: flex-end;
+}
+
+.placeholder.left {
+  justify-content: flex-start;
+}
+
+
+/* All placeholder text is in the dark ink. */
+.placeholder {
+  --placeholder-ink: #211d1b;
+  --placeholder-note: #211d1b;
+  --placeholder-font: 'Fraunces Variable';
+}
+
+.placeholder-card {
+  margin-top: 16vh;
+  max-width: 420px;
+  color: var(--placeholder-ink);
+  font-family: var(--placeholder-font), serif;
+}
+
+.placeholder-no {
+  display: block;
+  font-family: 'Fraunces Variable', 'Space Grotesk', serif;
+  font-variation-settings: 'SOFT' 100, 'WONK' 1;
+  font-weight: 400;
+  font-size: 15px;
+  letter-spacing: 0.12em;
+  color: var(--placeholder-ink);
+  margin-bottom: 1em;
+}
+
+.placeholder-card h2 {
+  font-family: 'Brandes', serif;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  font-size: clamp(28px, 3.4vw, 48px);
+  line-height: 1.1;
+  color: var(--placeholder-ink);
+  margin-bottom: 0.5em;
+}
+
+/* Digits inside Brandes headings use Fraunces (Brandes has no numerals). */
+.heading-num {
+  font-family: 'Fraunces Variable', serif;
+  font-variation-settings: 'SOFT' 100, 'WONK' 1;
+  font-weight: 600;
+  letter-spacing: 0;
+  margin-right: 0.08em;
+}
+
+.placeholder-card p {
+  font-family: var(--placeholder-font), serif;
+  font-variation-settings: 'SOFT' 100, 'WONK' 1;
+  font-weight: 500;
+  font-size: 19px;
+  line-height: 1.6;
+  white-space: pre-line;
+  color: var(--placeholder-note);
+}
+
+.placeholder-card p strong {
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  /* Thin underline under the group heads in section 03. */
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 7px;
+  text-decoration-color: rgba(33, 29, 27, 0.45);
+}
+
+/* Section 03 has a long list, so it gets a wider card and tighter type. */
+.placeholder[data-point="point-3"] .placeholder-card {
+  max-width: 560px;
+  margin-top: 12vh;
+}
+
+.placeholder[data-point="point-3"] .placeholder-card p {
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+
+/* ---------- Tech Stack: moving icon cloud (next to the 3D model) ---------- */
+/* Ported from omnirush/styles.css (component 2). The cloud keeps the original
+   omnirush desktop size: the left 7 of 12 columns of the full page row, with
+   8 columns of tiles, 460px tall. The heading sits above the grid, aligned to
+   its left edge. It takes pointer events itself so the rest of the page
+   (pointer-events: none) does not block its hover effects. */
+.placeholder[data-point="point-4"] {
+  padding: 0;
+}
+
+.tools-cloud {
+  --accent: var(--burgundy);
+  --well: #e9dfcf;
+  --line: #d8cec0;
+  --text: #291f35;
+  --cloud-muted: #5c5366;
+  --bg: var(--cream);
+  --page-edge: clamp(16px, 4vw, 56px);
+  --cloud-gap: clamp(48px, 7vw, 120px);
+  /* Same width as the original left column: 7fr of a 7fr / 5fr split. */
+  width: calc((100% - var(--page-edge) * 2 - var(--cloud-gap)) * 7 / 12);
+  margin-left: var(--page-edge);
+  margin-top: 0;
+  color: var(--placeholder-ink);
+  pointer-events: none;
+}
+
+.tools-cloud-title {
+  font-family: 'Brandes', serif;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  font-size: clamp(28px, 3.4vw, 48px);
+  line-height: 1.1;
+  color: var(--placeholder-ink);
+  margin-bottom: 0.55em;
+}
+
+/* Original omnirush cloud sizes: 8 columns, 460px tall on desktop. */
+.team-logos {
+  height: 460px;
+  overflow: hidden;
+  position: relative;
+  pointer-events: auto;
+}
+
+/* The edge fade applies to the icon columns only, so the cursor glow
+   (torch and pointer) stays full strength across the whole grid. */
+.team-cloud-mask {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 12px;
+  mask-image:
+    linear-gradient(transparent, black 20%, black 80%, transparent),
+    linear-gradient(to right, transparent, black 16px, black 70%, transparent);
+  mask-composite: intersect;
+  -webkit-mask-image:
+    linear-gradient(transparent, black 20%, black 80%, transparent),
+    linear-gradient(to right, transparent, black 16px, black 70%, transparent);
+  -webkit-mask-composite: source-in;
+}
+
+@media (min-width: 1200px) {
+  .team-logos .team-cloud-mask {
+    mask-image:
+      linear-gradient(transparent, black 20%, black 80%, transparent),
+      linear-gradient(to right, transparent, black 16px, black 70%, transparent);
+  }
+}
+
+.team-logo-column {
+  position: relative;
+  z-index: 0;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+/* The hovered column and tile paint above their neighbours, so the
+   label is not hidden by the boxes next to or below it. */
+.team-logo-column:has(> span[data-active]) { z-index: 2; }
+.team-logo-column > span[data-active] { z-index: 3; }
+
+.team-logo-column > span {
+  --near: 0;
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1 / 1;
+  border-radius: 18px;
+  background: var(--well);
+  border: 1px solid color-mix(in srgb, var(--accent) calc(var(--near) * 55%), var(--line));
+  box-shadow: 0 1px 2px rgb(84 35 51 / 6%);
+  scale: calc(1 + var(--near) * 0.07);
+  transition: background-color 0.3s, border-color 0.3s, opacity 0.35s;
+}
+
+.team-logo-column > span > i {
+  width: 46%;
+  aspect-ratio: 1 / 1;
+  background: var(--logo) center / contain no-repeat;
+  transition:
+    translate 0.16s cubic-bezier(0.2, 0.7, 0.3, 1),
+    scale 0.2s cubic-bezier(0.2, 0.7, 0.3, 1),
+    filter 0.3s;
+  translate: calc(var(--ux, 0) * var(--near) * 12px) calc(var(--uy, 0) * var(--near) * 12px);
+}
+
+.team-logo-column > span[data-active] > i {
+  filter: drop-shadow(0 2px 6px rgb(84 35 51 / 35%));
+  translate: calc(var(--px) * 12px) calc(var(--py) * 12px);
+  scale: 1.2;
+}
+
+/* restrained hover label, absolutely positioned so nothing shifts */
+.icon-label {
+  position: absolute;
+  left: 50%;
+  top: calc(100% - 1px);
+  z-index: 3;
+  translate: -50% 3px;
+  padding: 0;
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  line-height: 1.15;
+  white-space: nowrap;
+  text-shadow: 0 1px 6px var(--bg);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease, translate 0.28s cubic-bezier(.16, .8, .3, 1);
+}
+.team-logo-column > span[data-active] .icon-label {
+  opacity: 1;
+  translate: -50% 0;
+}
+
+.team-logos[data-pointer] { cursor: none; }
+.team-logos[data-pointer] > .team-logo-column > span {
+  opacity: calc(0.28 + var(--near) * 0.72);
+  background-image: radial-gradient(220px circle at var(--lx) var(--ly), color-mix(in srgb, var(--accent) 20%, transparent), transparent 70%);
+}
+
+.team-logo-column > span::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  padding: 1px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(160px circle at calc(var(--lx, -999px) + 1px) calc(var(--ly, -999px) + 1px), color-mix(in srgb, var(--accent) 80%, transparent), transparent 70%);
+  mask: linear-gradient(#000 0, #000 0) content-box exclude, linear-gradient(#000 0, #000 0);
+  -webkit-mask: linear-gradient(#000 0, #000 0) content-box, linear-gradient(#000 0, #000 0);
+  -webkit-mask-composite: xor;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.team-logos[data-pointer] > .team-logo-column > span::before { opacity: 1; }
+
+.team-torch, .team-pointer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  translate: -50% -50%;
+  border-radius: 50%;
+  pointer-events: none;
+  will-change: transform;
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.team-torch {
+  width: 240px;
+  aspect-ratio: 1 / 1;
+  mix-blend-mode: multiply;
+  background: radial-gradient(circle,
+    color-mix(in srgb, var(--accent) 14%, transparent) 0,
+    color-mix(in srgb, var(--accent) 5%, transparent) 36%,
+    transparent 66%);
+}
+.team-pointer {
+  width: 24px;
+  aspect-ratio: 1 / 1;
+  mix-blend-mode: normal;
+  background: radial-gradient(circle,
+    var(--accent) 0,
+    color-mix(in srgb, var(--accent) 55%, transparent) 16%,
+    color-mix(in srgb, var(--accent) 10%, transparent) 38%,
+    transparent 70%);
+}
+.team-logos[data-pointer] :is(.team-torch, .team-pointer) { opacity: 1; }
+
+/* drifting loop: only runs while the cloud is on screen */
+@media (prefers-reduced-motion: no-preference) {
+  .team-logo-column { animation: team-drift 40s linear 0s infinite normal none paused; }
+  .team-logos.is-visible .team-logo-column { animation-play-state: running; }
+  /* Child offsets: 1 torch, 2 pointer, then columns 1..8 as 3..10. Even
+     children are columns 2, 4, 6, 8, which drift the other way. */
+  .team-cloud-mask .team-logo-column:nth-child(2n) {
+    animation-direction: reverse;
+    animation-duration: 46s;
+  }
+  @keyframes team-drift {
+    100% { transform: translateY(calc(-50% - 6px)); }
+  }
+}
+
+@media (min-width: 861px) and (max-width: 1199px) {
+  .team-cloud-mask { grid-template-columns: repeat(6, 1fr); }
+  /* Column 7 starts at child 7 inside the mask wrapper. */
+  .team-cloud-mask .team-logo-column:nth-child(n + 7) { display: none; }
+}
+
+@media (max-width: 860px) {
+  .team-cloud-mask {
+    grid-template-columns: repeat(5, 1fr);
+    mask-image:
+      linear-gradient(transparent, black 22%, black 78%, transparent),
+      linear-gradient(to right, transparent, black 8px, black calc(100% - 8px), transparent);
+    -webkit-mask-image:
+      linear-gradient(transparent, black 22%, black 78%, transparent),
+      linear-gradient(to right, transparent, black 8px, black calc(100% - 8px), transparent);
+  }
+  .team-logos { height: 380px; }
+  /* Column 6 starts at child 6 inside the mask wrapper. */
+  .team-cloud-mask .team-logo-column:nth-child(n + 6) { display: none; }
+}
+
+@media (max-width: 860px) {
+  .tools-cloud {
+    width: calc(100% - var(--page-edge) * 2);
+    margin-left: var(--page-edge);
+  }
+}
+
+@media (max-width: 700px) {
+  .team-logos { height: 240px; }
+  .team-cloud-mask { gap: 8px; }
+  .team-logo-column { gap: 8px; }
+}
+
+/* ---------- Burgundy curtain + Projects (after Tech Stack) ---------- */
+/* Fixed burgundy curtain that rises from the bottom of the screen over the
+   Tech Stack section and the 3D canvas, then stays in place as the Projects
+   background. Inside .content (z-index 10) so it paints above the section
+   layers, while .projects (z-index 30) paints above it. Driven by
+   SelectedWork.tsx: transform is set per scroll frame, with no transition. */
+.projects-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: var(--burgundy);
+  pointer-events: none;
+
+  transform: translate3d(0, 100%, 0);
+
+  clip-path: polygon(
+    0 12%,
+    100% 0,
+    100% 100%,
+    0 100%
+  );
+
+  will-change: transform, clip-path;
+}
+
+.projects {
+  position: relative;
+  z-index: 30;
+}
+
+/* Navbar PROJECTS target, CARD_REVEAL_VH below the section top. */
+.projects-anchor {
+  position: absolute;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+
+/* Projects content flows in normal scroll. Light ink on the burgundy
+   curtain. */
+.projects {
+  padding: 13vh 0 14vh;
+  color: var(--ink);
+}
+
+.projects-inner {
+  display: flex;
+  flex-direction: column;
+}
+
+.projects-head {
+  opacity: 0;
+  padding: 0 6vw;
+  margin-bottom: clamp(40px, 7vw, 96px);
+  will-change: transform, opacity;
+}
+
+.projects-head h2 {
+  font-family: 'Brandes', serif;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  font-size: clamp(32px, 3.8vw, 56px);
+  line-height: 1.05;
+  color: var(--ink);
+}
+
+/* ---------- String-pull project tour (ports omnirush component 1) ---------- */
+.work-tour {
+  --page-edge: clamp(16px, 4vw, 56px);
+  --tour-rope: color-mix(in srgb, var(--ink) 42%, #542333);
+  overflow: clip;
+  overflow-clip-margin: 16px;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  gap: clamp(48px, 7vw, 96px);
+  width: calc(100% - var(--page-edge) * 2);
+  max-width: 1160px;
+  margin: 0 auto;
+}
+
+.tour-chapter {
+  display: grid;
+  grid-template-areas: "copy" "screen";
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: 20px;
+}
+
+.tour-copy { grid-area: copy; }
+
+.tour-copy h3 {
+  margin: 0;
+  font-family: 'Brandes', serif;
+  font-size: clamp(29px, 3.3vw, 48px);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.14;
+  text-wrap: balance;
+  color: var(--ink);
+}
+
+.tour-copy p {
+  max-width: 42ch;
+  margin: 13px 0 16px;
+  color: rgba(244, 241, 234, 0.78);
+  font-family: 'Space Grotesk', 'Inter', sans-serif;
+  font-size: clamp(15px, 1.22vw, 18px);
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+/* Tech stack tags, one per tool. */
+.tour-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 18px;
+  padding: 0;
+  list-style: none;
+}
+
+.tour-tags li {
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(244, 241, 234, 0.24);
+  background: rgba(244, 241, 234, 0.06);
+  color: rgba(244, 241, 234, 0.92);
+  font-family: 'Space Grotesk', 'Inter', sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.tour-copy a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65em;
+  min-height: 44px;
+  padding: 6px 0;
+  color: var(--ink);
+  font-family: 'Space Grotesk', 'Inter', sans-serif;
+  font-size: 14px;
+  font-weight: 580;
+  text-decoration: none;
+}
+.tour-copy a:hover { text-decoration: underline; }
+.tour-copy a span { font-size: 16px; }
+
+.tour-visual {
+  grid-area: screen;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+
+.tour-app {
+  display: block;
+  overflow: hidden;
+  cursor: zoom-in;
+  border-radius: 10px;
+  box-shadow: 0 0 0 1px rgba(244, 241, 234, 0.16), 0 24px 48px -20px rgba(0, 0, 0, 0.55);
+  will-change: transform;
+}
+.tour-app img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: inherit;
+}
+
+/* The rope itself — hidden on mobile like the reference. */
+.tour-threads { display: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .tour-copy[data-awaiting] > div,
+  .tour-visual[data-awaiting] > a { opacity: 0; }
+}
+
+@media not (max-width: 760px) {
+  .tour-threads {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+    fill: none;
+    color: var(--tour-rope);
+    stroke: currentcolor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+  }
+
+  .tour-chapter {
+    grid-template-areas: "copy screen";
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: clamp(32px, 5vw, 76px);
+  }
+  .tour-chapter:nth-child(2n) {
+    grid-template-areas: "screen copy";
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+}
+
+/* Reduced motion: no rising panel. The Projects section simply sits on the
+   burgundy background with its content already visible. */
+@media (prefers-reduced-motion: reduce) {
+  .projects-curtain {
+    display: none;
+  }
+
+  .projects {
+    background: var(--burgundy);
+  }
+
+  .projects-head {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+/* ---------- Loading screen: full-screen typographic preloader ---------- */
+/* Dark full screen with one small Fraunces number counting 0 -> 100, centred
+   (about 1.35rem, like the Propagande reference). Tabular digits and a fixed
+   3-digit slot keep the number crisp and balanced as it grows. Fades out to
+   the portfolio once the count reaches 100. */
+.loading-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0d0c0b;
+  opacity: 1;
+  transition: opacity 0.6s ease;
+}
+
+.loading-screen.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.loading-count {
+  min-width: 3ch;
+  font-family: 'Fraunces Variable', 'Space Grotesk', serif;
+  font-variation-settings: 'SOFT' 0, 'WONK' 0, 'opsz' 14;
+  font-weight: 600;
+  font-size: clamp(18px, 1.35rem, 24px);
+  line-height: 1.7rem;
+  letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  white-space: nowrap;
+  color: var(--cream);
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loading-screen {
+    transition: none;
+  }
+}
+
+/* ---------- Contact (editorial Renaissance page, after Projects) ---------- */
+/* Full-bleed painting behind an inset cream sheet. The scale and offset were
+   fitted to the reference screenshot, so the strips visible above and to the
+   left of the sheet show the same part of the painting (the women's heads
+   along the top and the silver gown down the left). Width is 160.7% of the
+   section and the top-left offset is set in vw, so the horizontal framing
+   holds at every desktop width. Uses the clearer 735x584 original in
+   public/contact-renaissance-hi.webp (1500x1192). */
+.contact {
+  --contact-top: clamp(92px, 14.5vh, 144px);
+  --contact-left: clamp(44px, 6.8vw, 100px);
+  --contact-art-w: clamp(300px, min(42vw, 66vh), 760px);
+  position: relative;
+  z-index: 31;
+  isolation: isolate;
+  min-height: 100vh;
+  padding: var(--contact-top) 0 0 var(--contact-left);
+  background-color: #1a1512;
+  background-image: url('/contact-renaissance-hi.webp');
+  background-repeat: no-repeat;
+  background-size: 160.7% auto;
+  background-position: -15.48vw -41.81vw;
+  /* Contact display font. */
+  --contact-display: 'Pixelpurl', 'PixelPurl', monospace;
+  color: #0d0c0b;
+  pointer-events: auto;
+  scroll-margin-top: 0;
+}
+
+.contact-panel {
+  position: relative;
+  min-height: calc(100vh - var(--contact-top));
+  padding: clamp(72px, 14vh, 140px) 0 clamp(36px, 5vh, 56px) clamp(24px, 2.9vw, 44px);
+  background: #f4f1ea;
+  overflow: hidden;
+}
+
+/* Fixed pill in the bottom-right corner: back to the hero. Shown only while
+   the Contact section is the active page (see .is-contact above). */
+.contact-top {
+  --nav-stagger: 22ms;
+  --nav-flip: 360ms;
+  --nav-ease: cubic-bezier(0.4, 0, 0.2, 1);
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 50;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 16px;
+  font-family: 'PixelifySans', monospace;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--burgundy);
+  background: var(--cream);
+  border: 1.5px solid var(--burgundy);
+  border-radius: 999px;
+  box-shadow: 0 2px 0 var(--burgundy);
+  cursor: pointer;
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 150ms ease,
+    box-shadow 150ms ease,
+    background-color 150ms ease,
+    color 150ms ease,
+    opacity 200ms ease;
+}
+
+.contact-top.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(8px);
+}
+
+.contact-top:hover {
+  color: var(--cream);
+  background: var(--burgundy);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 0 var(--burgundy);
+}
+
+.contact-top:active {
+  transform: translateY(1px);
+  box-shadow: 0 1px 0 var(--burgundy);
+}
+
+.contact-top:focus-visible {
+  outline: 2px solid var(--burgundy);
+  outline-offset: 3px;
+}
+
+.contact-top-arrow {
+  display: block;
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+
+.contact-top-text {
+  display: block;
+}
+
+/* Back-to-top text rolls letter by letter on hover / focus, like the nav. */
+.contact-top .flip-text {
+  gap: 0.08em;
+  letter-spacing: 0;
+}
+
+.contact-top:hover .flip-text-glyph,
+.contact-top:focus-visible .flip-text-glyph {
+  transform: perspective(480px) translateY(-118%) rotateX(52deg);
+  opacity: 0;
+}
+
+.contact-top:hover .flip-text-glyph-next,
+.contact-top:focus-visible .flip-text-glyph-next {
+  transform: perspective(480px) translateY(0%) rotateX(0deg);
+  opacity: 1;
+}
+
+.contact-copy {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: calc(100% - var(--contact-art-w) - clamp(10px, 1.4vw, 24px));
+  max-width: 820px;
+  min-width: 0;
+}
+
+/* Small eyebrow that labels the page as the contact section. */
+.contact-eyebrow {
+  margin: 0 0 clamp(5px, 1.6vh, 18px);
+  font-family: 'Brandes', 'Space Grotesk', system-ui, sans-serif;
+  margin-bottom: 20px;
+  font-weight: 400;
+  font-size: clamp(25px, 1.40vw, 25px);
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  color: var(--burgundy);
+  font-synthesis: none;
+}
+
+/* Whole statement in Pixelpurl, including both static lines. Lowercase. */
+.contact-heading {
+  font-family: var(--contact-display);
+  font-weight: 400;
+  font-size: clamp(50px, 5.2vw, 75px);
+  line-height: 1.12;
+  letter-spacing: 0;
+  color: #0d0c0b;
+  text-transform: lowercase;
+  font-synthesis: none;
+}
+
+.contact-heading-line {
+  display: block;
+  white-space: nowrap;
+}
+
+.contact-heading-line-word {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 0;
+}
+
+/* The changing word sits inside a Figma-style selection frame (the supplied
+   box element, converted to a transparent PNG). The longest word sets the
+   box width, so the word change never resizes the box or moves the heading. */
+.contact-word {
+  --word-step: 1.12em;
+  appearance: none;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  margin: 0 0 0 0.18em;
+  padding: 0.14em 0.3em;
+  border: 0;
+  background: url('/contact-word-box-burgundy.png') center / 100% 100% no-repeat;
+  color: var(--burgundy);
+  font: inherit;
+  line-height: 1;
+  cursor: pointer;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.contact-word:focus-visible {
+  outline: 1px solid rgba(84, 35, 51, 0.55);
+  outline-offset: 5px;
+}
+
+/* Small pointer cursor at the bottom-right corner of the editor box. */
+.contact-word::after {
+  content: '';
+  position: absolute;
+  right: -0.16em;
+  bottom: -0.46em;
+  width: 0.4em;
+  height: 0.5em;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 24'%3E%3Cpath d='M2 1.5 L2 19 L6.6 14.6 L9.7 21.8 L12.6 20.5 L9.5 13.5 L16 13.3 Z' fill='%23fff' stroke='%23542333' stroke-width='1.7' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.contact-word-slot {
+  position: relative;
+  display: inline-block;
+  height: var(--word-step);
+  line-height: 1;
+  overflow: hidden;
+  vertical-align: middle;
+  transition: width 420ms cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+/* Invisible copy of the current word sets the box width. max-content keeps
+   its own width equal to the text even when the slot is narrower. */
+.contact-word-sizer {
+  display: block;
+  width: max-content;
+  height: var(--word-step);
+  line-height: var(--word-step);
+  visibility: hidden;
+  white-space: nowrap;
+}
+
+.contact-word-track {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  transform: translate3d(0, calc(var(--word-index, 0) * -1 * var(--word-step)), 0);
+  transition: transform 420ms cubic-bezier(0.65, 0, 0.35, 1);
+  will-change: transform;
+}
+
+.contact-word-item {
+  display: block;
+  height: var(--word-step);
+  line-height: var(--word-step);
+  white-space: nowrap;
+}
+
+/* Social row: identical 44px hit areas with 24px monochrome glyphs. On
+   hover / focus the glyph rolls like the navbar letters, one item after
+   another via --i. */
+.contact-socials {
+  --social-ink: #0d0c0b;
+  --social-ink-active: #5a1f3a;
+  --social-stagger: 26ms;
+  --social-flip: 380ms;
+  --social-ease: cubic-bezier(0.4, 0, 0.2, 1);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 20px;
+  row-gap: 16px;
+  margin: 32px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.contact-socials > li {
+  display: flex;
+  align-items: center;
+}
+
+.contact-social {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 44px;
+  height: 44px;
+  color: var(--social-ink);
+  text-decoration: none;
+  border-radius: 2px;
+  transition: color 150ms ease, transform 150ms ease;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.contact-social:hover,
+.contact-social:focus-visible,
+.contact-resume:hover,
+.contact-resume:focus-visible {
+  color: var(--social-ink-active);
+  transform: translateY(-2px);
+}
+
+.contact-social:focus-visible,
+.contact-resume:focus-visible {
+  outline: 2px solid var(--social-ink-active);
+  outline-offset: 2px;
+}
+
+.contact-social-roll {
+  position: relative;
+  display: block;
+  width: 24px;
+  height: 24px;
+}
+
+.contact-social-glyph {
+  display: block;
+  width: 24px;
+  height: 24px;
+  transform-origin: 50% 50%;
+  backface-visibility: hidden;
+  transform: perspective(480px) translateY(0%) rotateX(0deg);
+  opacity: 1;
+  transition:
+    transform var(--social-flip) var(--social-ease) calc(var(--i, 0) * var(--social-stagger)),
+    opacity var(--social-flip) var(--social-ease) calc(var(--i, 0) * var(--social-stagger));
+  will-change: transform, opacity;
+}
+
+.contact-social-glyph svg {
+  display: block;
+  width: 24px;
+  height: 24px;
+}
+
+.contact-social-glyph-next {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform: perspective(480px) translateY(118%) rotateX(-52deg);
+  opacity: 0;
+}
+
+.contact-social:hover .contact-social-glyph,
+.contact-social:focus-visible .contact-social-glyph {
+  transform: perspective(480px) translateY(-118%) rotateX(52deg);
+  opacity: 0;
+}
+
+.contact-social:hover .contact-social-glyph-next,
+.contact-social:focus-visible .contact-social-glyph-next {
+  transform: perspective(480px) translateY(0%) rotateX(0deg);
+  opacity: 1;
+}
+
+.contact-socials-divider {
+  width: 1px;
+  height: 24px;
+  background: rgba(13, 12, 11, 0.28);
+}
+
+.contact-resume {
+  --nav-stagger: 22ms;
+  --nav-flip: 360ms;
+  --nav-ease: cubic-bezier(0.4, 0, 0.2, 1);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 2px;
+  color: var(--social-ink);
+  font-family: 'PixelifySans', 'Pixelpurl', monospace;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+  text-transform: lowercase;
+  border-radius: 2px;
+  transition: color 150ms ease, transform 150ms ease;
+  pointer-events: auto;
+  font-synthesis: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.contact-resume-text {
+  display: inline-flex;
+  align-items: center;
+  padding-bottom: 1px;
+  border-bottom: 1px solid transparent;
+  transition: border-color 150ms ease;
+}
+
+.contact-resume .flip-text {
+  gap: 0.02em;
+}
+
+.contact-resume:hover .contact-resume-text,
+.contact-resume:focus-visible .contact-resume-text {
+  border-bottom-color: var(--social-ink-active);
+}
+
+.contact-resume:hover .flip-text-glyph,
+.contact-resume:focus-visible .flip-text-glyph {
+  transform: perspective(480px) translateY(-118%) rotateX(52deg);
+  opacity: 0;
+}
+
+.contact-resume:hover .flip-text-glyph-next,
+.contact-resume:focus-visible .flip-text-glyph-next {
+  transform: perspective(480px) translateY(0%) rotateX(0deg);
+  opacity: 1;
+}
+
+.contact-resume-arrow {
+  display: block;
+  width: 12px;
+  height: 12px;
+  flex: none;
+}
+
+/* The desk image is anchored flush to the sheet's right and bottom edges. */
+.contact-art {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: var(--contact-art-w);
+  margin: 0;
+}
+
+.contact-art img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 540 / 523;
+  object-fit: cover;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* The navbar hides over the Contact page; the back-to-top pill takes its
+   place. Contact.tsx toggles .is-contact on <html> while the section is at
+   the top of the viewport. */
+html.is-contact .site-nav {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 260ms ease, visibility 0s linear 260ms;
+}
+
+@media (max-width: 900px) {
+  .contact {
+    --contact-top: clamp(64px, 10vh, 96px);
+    --contact-left: clamp(12px, 4vw, 28px);
+    min-height: 0;
+    padding: var(--contact-top) 0 0 var(--contact-left);
+    background-size: cover;
+    background-position: 34% -58vw;
+  }
+
+  .contact-panel {
+    min-height: 0;
+    padding: clamp(22px, 4vh, 36px) clamp(20px, 4vw, 36px) 0 clamp(22px, 4.5vw, 40px);
+    overflow: visible;
+  }
+
+  .contact-copy {
+    width: 100%;
+    max-width: none;
+  }
+
+  .contact-eyebrow {
+    font-size: clamp(14px, 3.8vw, 17px);
+  }
+
+  .contact-heading {
+    font-size: clamp(26px, 8.4vw, 44px);
+  }
+
+  .contact-art {
+    position: static;
+    width: 100%;
+    max-width: 560px;
+    margin: clamp(28px, 5vw, 44px) 0 0 auto;
+  }
+}
+
+/* Under 600px the button is arrow only, still at least 44x44px. */
+@media (max-width: 599px) {
+  .contact-top {
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 12px;
+  }
+
+  .contact-top-text {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contact-word-track,
+  .contact-word-slot,
+  .contact-social,
+  .site-nav {
+    transition: none;
+  }
+
+  .contact-social:hover,
+  .contact-social:focus-visible {
+    transform: none;
+  }
+
+  .contact-social-glyph {
+    transition: none;
+  }
+
+  .contact-social-glyph-next {
+    display: none;
+  }
+
+  .contact-resume:hover .flip-text-glyph,
+  .contact-resume:focus-visible .flip-text-glyph,
+  .contact-social:hover .contact-social-glyph,
+  .contact-social:focus-visible .contact-social-glyph {
+    transform: none;
+    opacity: 1;
+  }
+
+  .contact-top {
+    transition: none;
+  }
+
+  .contact-top:hover,
+  .contact-top:active,
+  .contact-top.is-hidden {
+    transform: none;
+  }
+
+  .contact-top:hover .flip-text-glyph,
+  .contact-top:focus-visible .flip-text-glyph {
+    transform: none;
+    opacity: 1;
+  }
+}

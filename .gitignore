@@ -1,0 +1,130 @@
+# .gitignore for the portfolio Vite + React + TypeScript project (npm)
+# Keep this file at the repository root: portfolio/.gitignore
+
+# ---------------------------------------------------------------
+# Dependencies
+# ---------------------------------------------------------------
+node_modules/
+.pnp
+.pnp.*
+.pnp.cjs
+.npm/
+.yarn/cache
+.yarn/install-state.gz
+.pnpm-store/
+
+# ---------------------------------------------------------------
+# Build outputs (Vite -> dist/, also used by `npm run preview`)
+# ---------------------------------------------------------------
+dist/
+dist-ssr/
+.vite/
+*.local
+
+# ---------------------------------------------------------------
+# Environment files and local secrets
+# ---------------------------------------------------------------
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+.npmrc
+.netrc
+.htpasswd
+secrets.*
+*credentials*
+*.secret
+
+# ---------------------------------------------------------------
+# Logs and debugging files
+# ---------------------------------------------------------------
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.pid
+*.pid.lock
+*.seed
+*.stackdump
+
+# Temporary screenshots, scratch files and editor swap files
+.tmp_*
+*.tmp
+*.tmp.*
+*.bak
+*.orig
+*.swp
+*.swo
+*~
+
+# ---------------------------------------------------------------
+# TypeScript and tooling caches
+# ---------------------------------------------------------------
+*.tsbuildinfo
+.eslintcache
+.stylelintcache
+.cache/
+.parcel-cache/
+
+# ---------------------------------------------------------------
+# Tests, coverage and other reports
+# ---------------------------------------------------------------
+coverage/
+.nyc_output/
+test-results/
+playwright-report/
+blob-report/
+*.lcov
+
+# ---------------------------------------------------------------
+# IDE / editor files (the project has no shared editor config)
+# ---------------------------------------------------------------
+.idea/
+*.iml
+.vscode/*
+!.vscode/extensions.json
+*.code-workspace
+*.sublime-project
+*.sublime-workspace
+.history/
+
+# ---------------------------------------------------------------
+# Operating system files
+# ---------------------------------------------------------------
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+[Dd]esktop.ini
+
+# ---------------------------------------------------------------
+# Local scratch / backup files
+# ---------------------------------------------------------------
+*.blend1
+*.blend2
+
+# ---------------------------------------------------------------
+# Safeguards: required portfolio assets must stay tracked
+# (public/ holds fonts, textures, photos and the GLB model;
+#  src/assets/ holds the project images and tool icons)
+# ---------------------------------------------------------------
+!public/
+!public/**
+!public/models/niharika.glb
+!public/fonts/
+!public/textures/
+!src/assets/
+!src/assets/**
+!package-lock.json
+!vite.config.ts
