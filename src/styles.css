@@ -1381,11 +1381,14 @@ canvas {
   }
 }
 
-/* ---------- Loading screen: full-screen typographic preloader ---------- */
-/* Dark full screen with one small Fraunces number counting 0 -> 100, centred
-   (about 1.35rem, like the Propagande reference). Tabular digits and a fixed
-   3-digit slot keep the number crisp and balanced as it grows. Fades out to
-   the portfolio once the count reaches 100. */
+/* ---------- Loading screen: full-screen preloader ---------- */
+/* Dark full screen with the two hands from hands-pink.html, small and centred.
+   --p (0..1) is the real load progress: the hands start apart and move
+   together until they touch at 100%. Once loaded, loaderDissolve.ts draws the
+   hands on .loading-canvas and dissolves them into ink dots while
+   .loading-cream fades from transparent to the site cream underneath. The
+   loader then fades out to the portfolio. Fade time matches FADE_MS in
+   LoadingScreen.tsx. */
 .loading-screen {
   position: fixed;
   inset: 0;
@@ -1395,7 +1398,7 @@ canvas {
   justify-content: center;
   background: #0d0c0b;
   opacity: 1;
-  transition: opacity 0.6s ease;
+  transition: opacity 450ms ease;
 }
 
 .loading-screen.is-hidden {
@@ -1403,25 +1406,75 @@ canvas {
   pointer-events: none;
 }
 
-.loading-count {
-  min-width: 3ch;
-  font-family: 'Fraunces Variable', 'Space Grotesk', serif;
-  font-variation-settings: 'SOFT' 0, 'WONK' 0, 'opsz' 14;
-  font-weight: 600;
-  font-size: clamp(18px, 1.35rem, 24px);
-  line-height: 1.7rem;
-  letter-spacing: 0.01em;
-  font-variant-numeric: tabular-nums;
-  text-align: center;
-  white-space: nowrap;
-  color: var(--cream);
+/* Warm cream layer that fades in over the black during the dissolve, so the
+   loader already matches the hero before it fades out. Opacity is set from JS. */
+.loading-cream {
+  position: absolute;
+  inset: 0;
+  background: var(--cream);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.loading-stage {
+  --p: 0;
+  position: relative;
+  width: min(68.8vw, 688px);
+  aspect-ratio: 683 / 235;
+  overflow: hidden;
+}
+
+/* Full-viewport canvas for the dissolving ink dots. Hidden until the dissolve
+   takes over from the <img> hands. */
+.loading-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.loading-screen.is-dissolving .loading-canvas {
+  opacity: 1;
+}
+
+.loading-screen.is-dissolving .loading-hand {
+  opacity: 0;
+}
+
+.loading-hand {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  transition: transform 0.3s ease-out;
   user-select: none;
-  -webkit-font-smoothing: antialiased;
+  -webkit-user-drag: none;
+}
+
+.loading-hand-left {
+  transform: translateX(calc((1 - var(--p)) * -22%));
+}
+
+.loading-hand-right {
+  transform: translateX(calc((1 - var(--p)) * 22%));
+}
+
+@media (max-width: 640px) {
+  .loading-stage {
+    width: min(96vw, 688px);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .loading-screen {
+  .loading-hand {
     transition: none;
+  }
+
+  .loading-screen {
+    transition-duration: 300ms;
   }
 }
 
